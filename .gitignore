@@ -4,3 +4,6 @@ node_modules/
 dist/
 .expo/
 *.log
+.claude/
+CLAUDE.md
+AGENTS.md
