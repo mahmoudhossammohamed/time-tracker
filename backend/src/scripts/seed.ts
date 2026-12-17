@@ -170,7 +170,8 @@ function buildShifts(ids: Record<Key, string>, today: DateTime): ShiftSeed[] {
     if (!u.shift) continue;
     for (let dayOffset = -14; dayOffset <= 7; dayOffset++) {
       const day = today.plus({ days: dayOffset });
-      if (day.weekday === 5 || day.weekday === 6) continue; // Friday, Saturday
+      // Skip Friday and Saturday, except today so the apps always have a plan to show.
+      if (dayOffset !== 0 && (day.weekday === 5 || day.weekday === 6)) continue;
       shifts.push({
         id: randomUUID(),
         key: u.key,
