@@ -1,4 +1,4 @@
-import Fastify from 'fastify';
+import Fastify, { type FastifyError } from 'fastify';
 import cors from '@fastify/cors';
 import { ZodError } from 'zod';
 import { STATUS_CODES } from 'node:http';
@@ -12,7 +12,7 @@ await app.register(cors, {
   methods: ['GET', 'POST', 'PATCH', 'DELETE', 'OPTIONS'],
 });
 
-app.setErrorHandler((error, _req, reply) => {
+app.setErrorHandler((error: FastifyError | ZodError, _req, reply) => {
   if (error instanceof ZodError) {
     const message = error.issues
       .map((i) => `${i.path.join('.')}: ${i.message}`)
