@@ -10,12 +10,9 @@ export const admin = createClient(
   options,
 );
 
-/** No user attached: for login, register and forgot-password. */
-export const anon = createClient(
-  config.SUPABASE_URL,
-  config.SUPABASE_PUBLISHABLE_KEY,
-  options,
-);
+/** A fresh client per auth call, so one user's session never leaks into another request. */
+export const anonClient = () =>
+  createClient(config.SUPABASE_URL, config.SUPABASE_PUBLISHABLE_KEY, options);
 
 /** Acts as the logged-in user, so RLS applies to every query. */
 export const asUser = (token: string) =>

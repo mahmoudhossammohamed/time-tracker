@@ -3,6 +3,7 @@ import cors from '@fastify/cors';
 import { ZodError } from 'zod';
 import { STATUS_CODES } from 'node:http';
 import { config } from './config.js';
+import { authRoutes } from './routes/auth.js';
 
 const app = Fastify({ logger: true });
 
@@ -38,4 +39,5 @@ app.setNotFoundHandler((_req, reply) =>
 
 app.get('/health', async () => ({ ok: true }));
 
+await app.register(authRoutes, { prefix: '/auth' });
 await app.listen({ port: config.PORT, host: '0.0.0.0' });
