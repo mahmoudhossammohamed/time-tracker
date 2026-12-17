@@ -1,5 +1,6 @@
 import Fastify, { type FastifyError } from 'fastify';
 import cors from '@fastify/cors';
+import multipart from '@fastify/multipart';
 import { ZodError } from 'zod';
 import { STATUS_CODES } from 'node:http';
 import { config } from './config.js';
@@ -8,6 +9,7 @@ import { timeEntryRoutes } from './routes/timeEntries.js';
 import { breakRoutes } from './routes/breaks.js';
 import { shiftRoutes } from './routes/shifts.js';
 import { employeeRoutes } from './routes/employees.js';
+import { reportRoutes } from './routes/reports.js';
 
 const app = Fastify({ logger: true });
 
@@ -15,6 +17,8 @@ await app.register(cors, {
   origin: config.CORS_ORIGIN.split(','),
   methods: ['GET', 'POST', 'PATCH', 'DELETE', 'OPTIONS'],
 });
+
+await app.register(multipart, { limits: { fileSize: 2 * 1024 * 1024, files: 1 } });
 
 app.setErrorHandler((error: FastifyError | ZodError, _req, reply) => {
   if (error instanceof ZodError) {
@@ -48,4 +52,5 @@ await app.register(timeEntryRoutes, { prefix: '/time-entries' });
 await app.register(breakRoutes, { prefix: '/breaks' });
 await app.register(shiftRoutes, { prefix: '/shifts' });
 await app.register(employeeRoutes, { prefix: '/employees' });
+await app.register(reportRoutes, { prefix: '/reports' });
 await app.listen({ port: config.PORT, host: '0.0.0.0' });

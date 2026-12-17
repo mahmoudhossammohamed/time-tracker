@@ -92,6 +92,11 @@ export function dayKeyCairo(date: Date): string {
   return cairo(date).toFormat('yyyy-MM-dd');
 }
 
+/** Cairo local time as 'YYYY-MM-DD HH:mm'. */
+export function localTimeCairo(date: Date): string {
+  return cairo(date).toFormat('yyyy-MM-dd HH:mm');
+}
+
 /** Start (00:00 Cairo) of a 'YYYY-MM-DD' day, as a UTC Date. */
 export function dayStartCairo(dayKey: string): Date {
   return DateTime.fromISO(dayKey, { zone: TZ }).startOf('day').toJSDate();

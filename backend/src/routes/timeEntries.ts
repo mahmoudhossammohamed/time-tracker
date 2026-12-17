@@ -295,7 +295,7 @@ export const timeEntryRoutes: FastifyPluginAsync = async (app) => {
     return {
       items: rows.map((e) => ({
         ...enrich(e, e.breaks, rules, weeklyTarget, now),
-        is_late: isLate(e.clock_in, e.shift?.planned_start ?? null),
+        is_late: e.shift ? isLate(e.clock_in, e.shift.planned_start) : null,
       })),
       page: q.page,
       page_size: q.page_size,
