@@ -4,6 +4,10 @@ import { ZodError } from 'zod';
 import { STATUS_CODES } from 'node:http';
 import { config } from './config.js';
 import { authRoutes } from './routes/auth.js';
+import { timeEntryRoutes } from './routes/timeEntries.js';
+import { breakRoutes } from './routes/breaks.js';
+import { shiftRoutes } from './routes/shifts.js';
+import { employeeRoutes } from './routes/employees.js';
 
 const app = Fastify({ logger: true });
 
@@ -40,4 +44,8 @@ app.setNotFoundHandler((_req, reply) =>
 app.get('/health', async () => ({ ok: true }));
 
 await app.register(authRoutes, { prefix: '/auth' });
+await app.register(timeEntryRoutes, { prefix: '/time-entries' });
+await app.register(breakRoutes, { prefix: '/breaks' });
+await app.register(shiftRoutes, { prefix: '/shifts' });
+await app.register(employeeRoutes, { prefix: '/employees' });
 await app.listen({ port: config.PORT, host: '0.0.0.0' });
