@@ -1,75 +1,90 @@
-# React + TypeScript + Vite
+# Time Tracker Admin Dashboard
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+The web dashboard for administrators of the Time Tracker app. Admins use it to see who is clocked in, review and correct time entries, plan weekly shifts, and run reports with CSV export. It talks to the Time Tracker backend API. All times are shown in Cairo time (`Africa/Cairo`).
 
-Currently, two official plugins are available:
+## Stack
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- React 19 + TypeScript, built with Vite
+- Tailwind CSS v4
+- TanStack Query (data fetching and caching)
+- React Router
+- Luxon (time zones and date maths)
+- Sonner (toasts)
+- `@supabase/supabase-js` (used only by the reset password page)
 
-## React Compiler
+## Setup
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+The backend must be running before you start the dashboard (see the backend README).
 
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```bash
+npm install
+cp .env.example .env
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+The dashboard runs on http://localhost:5173.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+Set these three variables in `.env`:
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+| Variable | Description |
+| --- | --- |
+| `VITE_API_URL` | Base URL of the backend API, for example `http://localhost:3000` |
+| `VITE_SUPABASE_URL` | Your Supabase project URL (public value) |
+| `VITE_SUPABASE_PUBLISHABLE_KEY` | Your Supabase publishable (anon) key (public value) |
 
+> `CORS_ORIGIN` in the backend `.env` must match the dashboard address (for example `http://localhost:5173`). Otherwise the browser blocks the API calls.
+
+## Login
+
+The backend seed creates a demo admin account:
+
+- Email: `admin@timetracker.test`
+- Password: `Passw0rd!123`
+
+## Scripts
+
+| Script | What it does |
+| --- | --- |
+| `npm run dev` | Start the Vite dev server on port 5173 |
+| `npm run build` | Type-check and build for production into `dist/` |
+| `npm run lint` | Run ESLint |
+| `npm run preview` | Serve the production build locally |
+
+## Features
+
+- **Login and forgot password**
+  - Admin sign-in with automatic token refresh.
+  - Forgot password sends a reset link by email.
+- **Reset password** (`/reset-password`, public)
+  - The landing page for Supabase recovery links.
+  - It validates the link, then lets the user choose a new password (at least 8 characters, entered twice).
+- **Dashboard** (`/`)
+  - Who is clocked in right now.
+  - KPIs for the week.
+  - Hours per employee.
+  - Entries waiting for review.
+- **Time entries** (`/time-entries`)
+  - Filter by employee, date range and status, with pagination.
+  - Approve or correct entries.
+  - Late and overtime are flagged.
+- **Shifts** (`/shifts`): a weekly planner, Monday to Sunday.
+  - One row per employee and one column per day, plus planned hours for the week.
+  - Click an empty cell to add a shift, or click a shift to edit, cancel or restore it.
+  - Overlaps and other errors from the backend are shown in the dialog.
+- **Reports** (`/reports`)
+  - Pick a date range (up to 93 days) using the quick ranges or your own dates, and optionally an employee.
+  - KPI totals and a sortable table per employee.
+  - Export CSV downloads the report.
+
+## Folder structure
+
+```
+src/
+  auth/         Auth context, session handling and route guards
+  components/   Reusable UI (ui/), layout and page-specific components
+  hooks/        TanStack Query hooks per API resource
+  lib/          API client, time helpers (Cairo), types, Supabase client
+  pages/        One component per route
+  App.tsx       Routes
+  main.tsx      App bootstrap (QueryClient, router)
 ```

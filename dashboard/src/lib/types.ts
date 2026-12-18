@@ -81,6 +81,29 @@ export interface Shift {
   profile: { name: string } | null;
 }
 
+export type ShiftRow = Omit<Shift, 'profile'>;
+
+export interface CreateShiftBody {
+  user_id: string;
+  planned_start: string;
+  planned_end: string;
+  location: string;
+}
+
+export interface UpdateShiftBody {
+  planned_start?: string;
+  planned_end?: string;
+  location?: string;
+  cancelled?: boolean;
+}
+
+export interface ReportExport {
+  url: string;
+  filename: string;
+  expires_in: number;
+  rows: number;
+}
+
 export interface ReportTotals {
   entries_count: number;
   worked_minutes: number;
