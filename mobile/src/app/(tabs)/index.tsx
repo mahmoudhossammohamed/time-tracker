@@ -14,11 +14,12 @@ import { ClockOutSummaryCard } from '@/components/clock/ClockOutSummaryCard';
 import { ClockSkeleton } from '@/components/clock/ClockSkeleton';
 import { TodayPlanCard } from '@/components/clock/TodayPlanCard';
 import { currentEntryKey, useCurrentEntry } from '@/hooks/useCurrentEntry';
+import { myEntriesKey } from '@/hooks/useMyEntries';
 import { useServerNow } from '@/hooks/useServerNow';
 import { api, errorMessage, isApiError } from '@/lib/api';
 import { formatLongDate, formatTime, greetingFor, liveEntryTimes } from '@/lib/time';
 import type { Break, ClockInResponse, ClockOutResponse } from '@/types/api';
-import { colors, fontSize, fontWeight, spacing } from '@/theme';
+import { colors, fontSize, fontWeight, layout, spacing } from '@/theme';
 
 export default function ClockScreen() {
   const { user } = useAuth();
@@ -35,7 +36,12 @@ export default function ClockScreen() {
   const [actionError, setActionError] = useState<string | null>(null);
   const [summary, setSummary] = useState<ClockOutResponse | null>(null);
 
-  const refresh = () => queryClient.invalidateQueries({ queryKey: currentEntryKey });
+  // Clock actions change today's entry and the history list.
+  const refresh = () =>
+    Promise.all([
+      queryClient.invalidateQueries({ queryKey: currentEntryKey }),
+      queryClient.invalidateQueries({ queryKey: myEntriesKey }),
+    ]);
 
   const onActionError = (e: unknown) => {
     if (isApiError(e) && e.statusCode === 409) {
@@ -167,7 +173,7 @@ export default function ClockScreen() {
 
         <BreakRulesCard
           rules={data.break_rules}
-          workedMinutes={live ? Math.floor(live.workedMs / 60_000) : null}
+          spanMinutes={live ? Math.floor(live.spanMs / 60_000) : null}
           takenMinutes={live ? Math.floor(live.breakMs / 60_000) : 0}
         />
       </View>
@@ -215,11 +221,11 @@ export default function ClockScreen() {
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   content: {
-    padding: spacing.lg,
+    padding: layout.screenPadding,
     paddingBottom: spacing.xxxl,
     gap: spacing.lg,
     width: '100%',
-    maxWidth: 640,
+    maxWidth: layout.maxContentWidth,
     alignSelf: 'center',
   },
   header: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },

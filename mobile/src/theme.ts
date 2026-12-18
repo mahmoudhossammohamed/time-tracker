@@ -87,4 +87,11 @@ export const shadow: ViewStyle = Platform.select<ViewStyle>({
   },
 });
 
-export const theme = { colors, spacing, radius, fontSize, fontWeight, shadow };
+export const layout = {
+  /** Horizontal and top padding of every screen. */
+  screenPadding: spacing.lg,
+  /** Content is centered and capped at this width on tablets and web. */
+  maxContentWidth: 640,
+} as const;
+
+export const theme = { colors, spacing, radius, fontSize, fontWeight, shadow, layout };

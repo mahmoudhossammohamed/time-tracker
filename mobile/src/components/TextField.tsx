@@ -66,7 +66,7 @@ export function TextField({
             hitSlop={8}
             accessibilityRole="button"
             accessibilityLabel={visible ? 'Hide password' : 'Show password'}
-            style={styles.toggle}
+            style={({ pressed }) => [styles.toggle, pressed && styles.togglePressed]}
           >
             <Ionicons
               name={visible ? 'eye-off-outline' : 'eye-outline'}
@@ -108,6 +108,7 @@ const styles = StyleSheet.create({
     color: colors.text,
   },
   toggle: { paddingHorizontal: spacing.md, alignSelf: 'stretch', justifyContent: 'center' },
+  togglePressed: { opacity: 0.5 },
   messageRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   error: { flex: 1, fontSize: fontSize.xs, color: colors.danger },
   hint: { fontSize: fontSize.xs, color: colors.textMuted },

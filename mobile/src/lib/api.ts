@@ -22,9 +22,20 @@ export class ApiError extends Error {
 
 export const isApiError = (e: unknown): e is ApiError => e instanceof ApiError;
 
+const GENERIC_ERROR = 'Something went wrong. Please try again.';
+const SERVER_ERROR = 'The server had a problem. Please try again in a moment.';
+
+/**
+ * A message that is safe to show to the user. Server errors (5xx) and unexpected runtime
+ * errors (TypeError and similar) are replaced by a generic text.
+ */
 export function errorMessage(e: unknown): string {
-  if (e instanceof Error && e.message) return e.message;
-  return 'Something went wrong';
+  if (e instanceof ApiError) {
+    if (e.statusCode >= 500) return SERVER_ERROR;
+    return e.message || GENERIC_ERROR;
+  }
+  if (e instanceof Error && e.name === 'Error' && e.message) return e.message;
+  return GENERIC_ERROR;
 }
 
 /** Hooks the AuthProvider registers so this module can read and update the session. */

@@ -36,6 +36,9 @@ export function ClockButton({
         disabled={disabled || loading}
         accessibilityRole="button"
         accessibilityLabel={clockedIn ? `Clock out, worked ${formatClock(workedMs)}` : 'Clock in'}
+        accessibilityHint={
+          clockedIn ? 'Ends your working time for today' : 'Starts your working time'
+        }
         accessibilityState={{ disabled: disabled || loading, busy: loading }}
         style={({ pressed }) => [
           styles.button,

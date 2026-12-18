@@ -26,20 +26,33 @@ export default function TabsLayout() {
     >
       <Tabs.Screen
         name="index"
-        options={{ title: 'Clock', tabBarIcon: tabIcon('time', 'time-outline') }}
+        options={{
+          title: 'Clock',
+          tabBarAccessibilityLabel: 'Clock tab, clock in and out',
+          tabBarIcon: tabIcon('time', 'time-outline'),
+        }}
       />
       <Tabs.Screen
         name="shifts"
-        options={{ title: 'Shifts', tabBarIcon: tabIcon('calendar', 'calendar-outline') }}
+        options={{
+          title: 'Shifts',
+          tabBarAccessibilityLabel: 'Shifts tab, upcoming shifts',
+          tabBarIcon: tabIcon('calendar', 'calendar-outline'),
+        }}
       />
       <Tabs.Screen
         name="history"
-        options={{ title: 'History', tabBarIcon: tabIcon('list', 'list-outline') }}
+        options={{
+          title: 'History',
+          tabBarAccessibilityLabel: 'History tab, past time entries',
+          tabBarIcon: tabIcon('list', 'list-outline'),
+        }}
       />
       <Tabs.Screen
         name="profile"
         options={{
           title: 'Profile',
+          tabBarAccessibilityLabel: 'Profile tab, your account',
           tabBarIcon: tabIcon('person-circle', 'person-circle-outline'),
         }}
       />

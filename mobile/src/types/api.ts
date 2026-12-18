@@ -95,3 +95,18 @@ export type ClockOutResponse = TimeEntry & {
   summary: EntryCalc;
   break_warning: string | null;
 };
+
+/** One row of GET /time-entries/my. */
+export type HistoryEntry = TimeEntry &
+  EntryCalc & {
+    breaks: Break[];
+    shift: Shift | null;
+    is_late: boolean | null;
+  };
+
+export interface Paginated<T> {
+  items: T[];
+  page: number;
+  page_size: number;
+  total: number;
+}

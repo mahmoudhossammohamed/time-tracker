@@ -41,6 +41,7 @@ export function Banner({ tone, title, message, onDismiss, style }: BannerProps) 
           hitSlop={8}
           accessibilityRole="button"
           accessibilityLabel="Dismiss"
+          style={({ pressed }) => pressed && styles.pressed}
         >
           <Ionicons name="close" size={18} color={t.fg} />
         </Pressable>
@@ -62,4 +63,5 @@ const styles = StyleSheet.create({
   body: { flex: 1, gap: spacing.xxs },
   title: { fontSize: fontSize.sm, fontWeight: fontWeight.semibold },
   message: { fontSize: fontSize.sm, lineHeight: 20 },
+  pressed: { opacity: 0.5 },
 });

@@ -134,34 +134,89 @@ export type BreakRuleStatus =
   | {
       kind: 'warning' | 'ok';
       rule: BreakRule;
-      workedMinutes: number;
+      spanMinutes: number;
       takenMinutes: number;
-      /** Minutes of work until the rule applies; 0 or less when it already applies. */
+      /** Minutes until the span reaches the rule threshold; 0 or less when it already applies. */
       minutesUntilRule: number;
       /** Break minutes still to take. */
       missingMinutes: number;
     };
 
 /**
- * The strictest rule whose work threshold is reached or is at most 15 minutes away,
- * and whether enough break has already been taken for it.
+ * Same rule as the backend: the required break depends on the total span since clock in
+ * (breaks included), not on working time. Picks the strictest rule whose threshold is
+ * reached or at most 15 minutes away, and whether enough break has already been taken.
  */
 export function breakRuleStatus(
   rules: BreakRule[],
-  workedMinutes: number,
+  spanMinutes: number,
   takenMinutes: number,
 ): BreakRuleStatus {
   const rule = [...rules]
     .sort((a, b) => b.min_work_minutes - a.min_work_minutes)
-    .find((r) => workedMinutes >= r.min_work_minutes - BREAK_WARNING_LEAD_MINUTES);
+    .find((r) => spanMinutes >= r.min_work_minutes - BREAK_WARNING_LEAD_MINUTES);
   if (!rule || rule.required_break_minutes <= 0) return { kind: 'none' };
   const missingMinutes = Math.max(0, rule.required_break_minutes - takenMinutes);
   return {
     kind: missingMinutes > 0 ? 'warning' : 'ok',
     rule,
-    workedMinutes,
+    spanMinutes,
     takenMinutes,
-    minutesUntilRule: rule.min_work_minutes - workedMinutes,
+    minutesUntilRule: rule.min_work_minutes - spanMinutes,
     missingMinutes,
   };
+}
+
+// Day keys ('YYYY-MM-DD') are Cairo calendar days. Arithmetic on them uses UTC so it is
+// independent of the device time zone.
+const keyToUtc = (key: string) => {
+  const [y, m, d] = key.split('-').map(Number);
+  return Date.UTC(y, m - 1, d, 12);
+};
+const utcToKey = (ms: number) => new Date(ms).toISOString().slice(0, 10);
+
+export function addDaysToKey(key: string, days: number): string {
+  return utcToKey(keyToUtc(key) + days * 86_400_000);
+}
+
+/** Monday of the (Monday to Sunday) week containing the day key. */
+export function weekStartKey(key: string): string {
+  const weekday = new Date(keyToUtc(key)).getUTCDay(); // 0 = Sunday
+  return addDaysToKey(key, -((weekday + 6) % 7));
+}
+
+const keyLongFmt = new Intl.DateTimeFormat(LOCALE, {
+  timeZone: 'UTC',
+  weekday: 'long',
+  day: 'numeric',
+  month: 'short',
+});
+
+const keyShortFmt = new Intl.DateTimeFormat(LOCALE, {
+  timeZone: 'UTC',
+  day: 'numeric',
+  month: 'short',
+});
+
+/** For example 'Friday 18 Dec'. */
+export function formatDayKey(key: string): string {
+  return keyLongFmt.format(keyToUtc(key)).replace(',', '');
+}
+
+/** For example '18 Dec'. */
+export function formatShortDayKey(key: string): string {
+  return keyShortFmt.format(keyToUtc(key));
+}
+
+/** 'Today', 'Tomorrow', 'Yesterday', otherwise weekday and date. */
+export function relativeDayLabel(key: string, todayKey: string): string {
+  if (key === todayKey) return 'Today';
+  if (key === addDaysToKey(todayKey, 1)) return 'Tomorrow';
+  if (key === addDaysToKey(todayKey, -1)) return 'Yesterday';
+  return formatDayKey(key);
+}
+
+/** Minutes between two ISO timestamps, never negative. */
+export function minutesBetween(start: string, end: string): number {
+  return Math.max(0, Math.floor((Date.parse(end) - Date.parse(start)) / 60_000));
 }
