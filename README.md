@@ -9,7 +9,7 @@ Postgres, Auth and Storage.
 | --- | --- | --- |
 | Mobile app (Expo / React Native) | [`mobile/`](mobile/) | Employees: clock, breaks, shifts, history, profile |
 | Backend API (Fastify) | [`backend/`](backend/) | All business rules, auth checks and writes |
-| Admin dashboard (React + Vite) | [`dashboard/`](dashboard/) | Admins. **Status:** this folder still holds the Vite + React starter. The admin screens are not built yet. |
+| Admin dashboard (React + Vite) | [`dashboard/`](dashboard/) | Admins: live overview, time entries, shifts, reports, password reset |
 
 ## Architecture
 
@@ -19,10 +19,26 @@ flowchart LR
   D[Admin dashboard<br/>React + Vite] -->|HTTPS + Bearer JWT| API
   API -->|user token: reads under RLS| SB[(Supabase<br/>Postgres, Auth, Storage)]
   API -->|secret key: writes after own checks| SB
+  D -.->|reset password page only: publishable key| SB
 ```
 
 - **Mobile app**: the employee user interface. It keeps the session on the device and calls only the API.
-- **Admin dashboard**: the admin user interface. It is meant to call only the API.
+- **Admin dashboard**: the admin user interface. Only admins can sign in; an employee account is
+  rejected at login. All data goes through the API. The one exception is the public
+  `/reset-password` page, which uses the Supabase publishable key to set the new password from a
+  recovery link.
+  - **Dashboard** (`/`): KPIs for the current week (clocked in now, hours, overtime, late arrivals,
+    pending approvals), a live list of who is clocked in with running timers, and hours per
+    employee. The data refreshes every 30 seconds.
+  - **Time Entries** (`/time-entries`): all entries, filtered by employee, date range and status,
+    with pagination and late and overtime flags. Admins correct an entry's clock in and clock out
+    (a 3 to 500 character note is required) and approve closed, pending entries.
+  - **Shifts** (`/shifts`): a weekly planner from Monday to Sunday, one row per employee. Admins
+    create, edit, cancel and restore shifts.
+  - **Reports** (`/reports`): totals and a per-employee table for a date range of up to 93 days,
+    optionally for one employee, with **Export CSV**.
+  - **Forgot password** (`/forgot-password`) sends the reset email through the API, and
+    **reset password** (`/reset-password`) lets the user choose a new password.
 - **Backend API**: validates input, verifies tokens, checks roles and ownership, computes worked time,
   overtime, lateness and breaks, and is the only component that writes data.
 - **Supabase**: stores the data, issues JWTs with the role claim, enforces read-only row level
@@ -32,7 +48,8 @@ flowchart LR
 
 - **Backend:** Node.js 22, TypeScript, Fastify 5, Zod 4, Luxon, `@supabase/supabase-js`, Vitest, tsx
 - **Mobile:** Expo SDK 58, expo-router, React Native 0.88, React 19, TanStack Query, expo-secure-store
-- **Dashboard:** React 19, Vite 8, TypeScript, Tailwind CSS 4, TanStack Query, React Router 7
+- **Dashboard:** React 19, Vite 8, TypeScript, Tailwind CSS 4, TanStack Query, React Router 7,
+  Luxon, Sonner, `@supabase/supabase-js` (reset password page only)
 - **Platform:** Supabase (Postgres, Auth with a custom access token hook, Storage)
 
 ## Setup from a fresh clone
@@ -65,10 +82,17 @@ You need Node.js 22 with npm and a Supabase account.
      app running in a web browser.
    - `mobile/.env`: `EXPO_PUBLIC_API_URL=http://localhost:3000`. A physical phone needs the
      computer's LAN IP instead, for example `http://192.168.1.10:3000`.
-   - The dashboard has no `.env.example` yet.
-6. **Set the password reset redirect.** In Authentication > URL Configuration, add
-   `http://localhost:5173/reset-password` to the redirect URLs. Reset emails link there. The page
-   belongs to the dashboard and has not been built yet.
+   - `dashboard/.env`:
+     ```bash
+     VITE_API_URL=http://localhost:3000
+     VITE_SUPABASE_URL=https://<project-ref>.supabase.co
+     VITE_SUPABASE_PUBLISHABLE_KEY=<publishable key>
+     ```
+     Both Supabase values are public. The `/reset-password` page needs them; without them it shows
+     "Password reset is not configured". Never put the secret key here.
+6. **Set the password reset redirect.** In Supabase, add `http://localhost:5173/reset-password`
+   under Authentication > URL Configuration (Redirect URLs). Reset emails link to this dashboard
+   page.
 7. **Seed demo data.**
    ```bash
    cd backend
@@ -84,7 +108,8 @@ You need Node.js 22 with npm and a Supabase account.
 9. **Run the mobile app.** Run `cd mobile`, then `npm install`, then `npx expo start`. Press `w`
    for the web build or scan the QR code with Expo Go. See [`mobile/README.md`](mobile/README.md).
 10. **Run the dashboard.** Run `cd dashboard`, then `npm install`, then `npm run dev`. Vite serves
-    it on http://localhost:5173. See [`dashboard/README.md`](dashboard/README.md).
+    it on http://localhost:5173. Sign in with the demo admin account. See
+    [`dashboard/README.md`](dashboard/README.md).
 
 ## Test accounts
 
@@ -212,7 +237,7 @@ time-tracker/
 │       ├── lib/               auth, Supabase clients, time and report maths, CSV, images, errors
 │       └── scripts/seed.ts    Demo data
 ├── mobile/                    Expo app (src/app screens, src/lib API client)
-└── dashboard/                 React + Vite admin app (starter for now)
+└── dashboard/                 React + Vite admin app (src/pages screens, src/lib API client)
 ```
 
 ## Scripts and checks
