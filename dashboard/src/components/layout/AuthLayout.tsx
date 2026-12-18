@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 import { Card } from '../ui/Card';
 import { Logo } from './Sidebar';
 
@@ -9,8 +10,9 @@ interface AuthLayoutProps {
   footer?: ReactNode;
 }
 
-/** Centered card used by the login and forgot-password pages. */
+/** Centered card used by the public auth pages (login, forgot and reset password). */
 export function AuthLayout({ title, description, children, footer }: AuthLayoutProps) {
+  useDocumentTitle(title);
   return (
     <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-slate-50 via-white to-indigo-50 px-4 py-12">
       <div className="w-full max-w-sm">

@@ -67,6 +67,61 @@ export function weekStartKeyOf(iso: string): string {
   return cairo(iso).startOf('week').toFormat(DAY_KEY);
 }
 
+/** Monday of the previous Cairo week as 'YYYY-MM-DD'. */
+export function lastWeekStartKey(): string {
+  return addDaysToKey(weekStartKey(), -7);
+}
+
+/** First day of the current Cairo month as 'YYYY-MM-DD'. */
+export function monthStartKey(): string {
+  return nowCairo().startOf('month').toFormat(DAY_KEY);
+}
+
+/** The seven day keys of the week starting on `weekStart`. */
+export function weekDayKeys(weekStart: string): string[] {
+  return Array.from({ length: 7 }, (_, i) => addDaysToKey(weekStart, i));
+}
+
+/** Cairo day of the instant as 'YYYY-MM-DD'. */
+export function dayKeyOf(iso: string): string {
+  return cairo(iso).toFormat(DAY_KEY);
+}
+
+/** Inclusive number of days from `from` to `to`, e.g. the same day -> 1. */
+export function daysInRange(from: string, to: string): number {
+  const diff = DateTime.fromISO(to, { zone: TZ }).diff(DateTime.fromISO(from, { zone: TZ }), 'days');
+  return Math.round(diff.days) + 1;
+}
+
+export function isValidDayKey(key: string): boolean {
+  return /^\d{4}-\d{2}-\d{2}$/.test(key) && DateTime.fromISO(key, { zone: TZ }).isValid;
+}
+
+/** 'Mon' for a 'YYYY-MM-DD' key. */
+export function formatWeekdayKey(key: string): string {
+  return DateTime.fromISO(key, { zone: TZ }).toFormat('ccc');
+}
+
+/** '18 Dec' for a 'YYYY-MM-DD' key. */
+export function formatDayMonthKey(key: string): string {
+  return DateTime.fromISO(key, { zone: TZ }).toFormat('d LLL');
+}
+
+/** 'Friday, 18 Dec 2026' for a 'YYYY-MM-DD' key. */
+export function formatLongDayKey(key: string): string {
+  return DateTime.fromISO(key, { zone: TZ }).toFormat('cccc, d LLL yyyy');
+}
+
+/** <input type="datetime-local"> value for a day key and an 'HH:mm' time. */
+export function dayKeyToLocalInput(key: string, time: string): string {
+  return `${key}T${time}`;
+}
+
+/** Whole minutes between two instants (0 if the end is before the start). */
+export function minutesBetween(startIso: string, endIso: string): number {
+  return Math.max(0, Math.round((Date.parse(endIso) - Date.parse(startIso)) / 60_000));
+}
+
 export function addHoursToIso(iso: string, hours: number): string {
   return cairo(iso).plus({ hours }).toISO() ?? iso;
 }

@@ -110,7 +110,7 @@ export function Modal({ open, onClose, title, description, children, className }
             <XIcon />
           </button>
         </div>
-        <div className="overflow-y-auto">{children}</div>
+        <div className="overflow-y-auto px-5 py-4">{children}</div>
       </div>
     </div>,
     document.body,
