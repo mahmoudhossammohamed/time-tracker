@@ -214,10 +214,12 @@ function buildEntries(shifts: ShiftSeed[], adminId: string, now: number): EntryS
   }
 
   // Forced cases use entries from at least two days ago, so late clock-outs stay in the past.
+  const forced = new Set<EntrySeed>();
   const pick = (key: Key, index: number): EntrySeed => {
     const eligible = entries.filter((e) => e.key === key && e.shift.dayOffset <= -2);
     const entry = eligible[index];
     if (!entry) throw new Error(`Not enough past entries for ${key}`);
+    forced.add(entry);
     return entry;
   };
   for (const key of ['mahmoud', 'ahmed', 'sara', 'omar'] as const) {
@@ -236,6 +238,31 @@ function buildEntries(shifts: ShiftSeed[], adminId: string, now: number): EntryS
   corrected.status = 'corrected';
   corrected.corrected_by = adminId;
   corrected.correction_note = 'Forgot to clock out, corrected from timesheet';
+
+  // One more late arrival and one more overtime day in the current Cairo week (Monday to today),
+  // so the weekly figures are never empty. Early in the week, with fewer than two past working
+  // days with entries, they go into the last 7 days (today and the 6 days before) instead.
+  const weekStartOffset = 1 - DateTime.fromMillis(now, { zone: TZ }).weekday;
+  const pastWeekDays = new Set(
+    entries
+      .filter((e) => e.shift.dayOffset >= weekStartOffset && e.shift.dayOffset < 0)
+      .map((e) => e.shift.dayOffset),
+  );
+  const windowStart = pastWeekDays.size >= 2 ? weekStartOffset : -6;
+  const recent = entries.filter(
+    (e) => !forced.has(e) && e.shift.dayOffset >= windowStart && e.shift.dayOffset <= 0,
+  );
+  const recentLate = recent[0];
+  if (!recentLate) throw new Error('No recent entry for a late arrival');
+  recentLate.clockIn = recentLate.shift.start + randInt(15, 40) * MINUTE_MS;
+  const extraMinutes = randInt(90, 150);
+  const recentOvertime = recent.find(
+    (e) =>
+      e !== recentLate &&
+      e.shift.end + extraMinutes * MINUTE_MS <= (e.key === 'sara' ? sarasOpenStart : now),
+  );
+  if (!recentOvertime) throw new Error('No recent entry for an overtime day');
+  recentOvertime.clockOut = recentOvertime.shift.end + extraMinutes * MINUTE_MS;
 
   for (const e of entries) {
     if (e.status !== 'corrected') {
